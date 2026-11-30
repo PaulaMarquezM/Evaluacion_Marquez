@@ -3,6 +3,7 @@ import express, {Request, Response} from 'express';
 const PORT = Number(process.env.PORT ?? 3001);
 const PARAMETROS_URL = process.env.PARAMETROS_URL ?? 'http://localhost:3002';
 const TIMEOUT = Number(process.env.TIMEOUT ?? 2000);
+const RETARDO = Number(process.env.RETARDO ?? 0);
 
 interface Examen {
     id: string;
@@ -26,6 +27,9 @@ app.get("/examenes", async(req: Request, res: Response)=>{
 app.get("/examenes/:id", async(req: Request, res: Response)=>{
     const {id} = req.params;
     const examen = examenes.find(e => e.id === id);
+    if (RETARDO > 0) {
+        await new Promise(resolve => setTimeout(resolve, RETARDO));
+    }   
     if(!examen){
         res.status(404).json({error: "examen no existe"});
         return;
